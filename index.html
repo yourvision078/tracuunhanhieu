@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRA CỨU NHÃN HIỆU - ĐẠI DIỆN CHỦ THỂ QUYỀN</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #132a2e;
+      --muted: #52686d;
+      --border: #cfe0de;
+      --danger: #be123c;
+      --danger-soft: #ffe4e6;
+      --success: #047857;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Màn hình đăng nhập */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(145deg, #e6f4f1 0%, #f4f7f6 55%, #fef3c7 100%);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 26px 24px;
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.12);
+    }
+
+    .login-box h1 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .login-box p.sub {
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+      outline: 3px solid rgba(15, 118, 110, 0.18);
+      border-color: var(--primary);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #b45309;
+    }
+
+    .btn-secondary {
+      background: #e2ecea;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cde0dc;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecdd3;
+    }
+
+    .login-error {
+      margin-top: 10px;
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .cred-hint {
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    /* Giao diện chính */
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.18);
+    }
+
+    .header-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-wrap h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: 0.2px;
+    }
+
+    .header-wrap .meta {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--primary-soft);
+    }
+
+    .session-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .session-controls .btn-secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .session-controls .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .main-wrap {
+      max-width: 920px;
+      margin: 22px auto;
+      padding: 0 16px 36px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(19, 42, 46, 0.04);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .helper-text {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .results-list {
+      margin-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .result-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .result-brand {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .result-line {
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .result-line a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .result-line a:hover {
+      text-decoration: underline;
+    }
+
+    .rep-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid #99f6e4;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .util-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .util-status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    footer {
+      max-width: 920px;
+      margin: 0 auto 24px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ĐĂNG NHẬP BẮT BUỘC -->
+  <section id="loginView" class="login-screen">
+    <div class="login-box">
+      <h1>TRA CỨU NHÃN HIỆU</h1>
+      <p class="sub">Đăng nhập tài khoản để sử dụng các chức năng</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Tên đăng nhập</label>
+          <input id="loginUser" type="text" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Đăng nhập</button>
+        <div id="loginError" class="login-error hidden"></div>
+      </form>
+
+      <div class="cred-hint">
+        Tài khoản đăng nhập: <strong>qltt</strong> / Mật khẩu: <strong>qltt@123</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- NỘI DUNG CHÍNH SAU KHI ĐĂNG NHẬP -->
+  <div id="appView" class="hidden">
+    <header>
+      <div class="header-wrap">
+        <div>
+          <h1>TRA CỨU NHÃN HIỆU</h1>
+          <p class="meta">ĐẠI DIỆN CHỦ THỂ QUYỀN</p>
+        </div>
+        <div class="session-controls">
+          <span id="loggedInUser"></span>
+          <button type="button" id="logoutBtn" class="btn-secondary">Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div class="nav-tabs">
+        <button type="button" class="tab-btn active" data-tab="search">Tra cứu</button>
+        <button type="button" class="tab-btn" data-tab="rep">Đại diện</button>
+        <button type="button" class="tab-btn" data-tab="util">Tiện ích</button>
+      </div>
+
+      <!-- TAB TRA CỨU -->
+      <section id="panel-search" class="card-panel">
+        <div class="search-row">
+          <input
+            id="brandSearchInput"
+            type="text"
+            placeholder="Gõ tên nhãn hiệu để biết đơn vị đại diện và số điện thoại cần liên hệ. Có thể gõ không dấu."
+          />
+          <button type="button" id="clearBtn" class="btn-secondary">Xóa</button>
+        </div>
+        <p class="helper-text">
+          Gõ tên nhãn hiệu để biết đơn vị đại diện và số điện thoại cần liên hệ. Có thể gõ không dấu.
+        </p>
+        <div id="searchOutput" class="results-list"></div>
+      </section>
+
+      <!-- TAB ĐẠI DIỆN -->
+      <section id="panel-rep" class="card-panel hidden">
+        <h2 style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">Thêm đại diện</h2>
+
+        <form id="repForm">
+          <div class="field">
+            <label for="repName">Đơn vị đại diện</label>
+            <input id="repName" type="text" required placeholder="Nhập tên đơn vị đại diện..." />
+          </div>
+          <div class="field">
+            <label for="repPhone">Số điện thoại</label>
+            <input id="repPhone" type="text" required placeholder="Nhập số điện thoại liên hệ..." />
+          </div>
+          <div class="field">
+            <label for="repBrands">Nhãn hiệu đại diện (cách nhau bằng dấu phẩy hoặc xuống dòng)</label>
+            <textarea id="repBrands" rows="3" required placeholder="Nhập tên các nhãn hiệu..."></textarea>
+          </div>
+          <div class="field">
+            <label for="repNote">Ghi chú</label>
+            <input id="repNote" type="text" placeholder="Ghi chú thêm (nếu có)..." />
+          </div>
+          <button type="submit" class="btn-accent">Thêm đại diện</button>
+        </form>
+
+        <hr style="margin: 22px 0; border: none; border-top: 1px solid var(--border);" />
+
+        <h2 style="font-size: 1.06rem; color: var(--primary);">
+          Danh sách đại diện (<span id="repTotal">0</span>)
+        </h2>
+        <div id="repContainer"></div>
+      </section>
+
+      <!-- TAB TIỆN ÍCH -->
+      <section id="panel-util" class="card-panel hidden">
+        <h2 style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">Sao lưu / Khôi phục</h2>
+        <p class="helper-text">
+          Xuất dữ liệu ra file <code>.json</code> để sao lưu hoặc khôi phục dữ liệu từ file sao lưu đã có.
+        </p>
+
+        <div class="util-actions">
+          <button type="button" id="backupJsonBtn" class="btn-primary">Sao lưu dữ liệu (.json)</button>
+          <button type="button" id="restoreJsonBtn" class="btn-secondary">Khôi phục dữ liệu (.json)</button>
+          <button type="button" id="resetDefaultBtn" class="btn-danger">Khôi phục mặc định</button>
+          <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div id="utilStatus" class="util-status hidden"></div>
+      </section>
+    </main>
+
+    <footer>
+      Thông tin chỉ mang tính tham khảo, cần xác minh trước khi sử dụng chính thức.
+    </footer>
+  </div>
+
+  <script>
+    const ALLOWED_USERS = [
+      { username: "qltt", password: "qltt@123", displayName: "Tài khoản QLTT" }
+    ];
+
+    const SESSION_STORAGE_KEY = "tracuunhanhieu_custom_auth_v1";
+    const DATA_STORAGE_KEY = "tracuunhanhieu_custom_data_v1";
+
+    const INITIAL_REPS = [
+      {
+        id: "rep-101",
+        representative: "Công ty TNHH Sở hữu Trí tuệ Phương Nam",
+        phone: "0903456789",
+        note: "Liên hệ xác minh hồ sơ nhãn hiệu trước khi sử dụng chính thức",
+        brands: ["Nhãn hiệu Mẫu", "Phương Nam Gold", "Sữa Chua Nếp Cẩm"]
+      },
+      {
+        id: "rep-102",
+        representative: "Văn phòng Đại diện Sở hữu Công nghiệp Tây Sơn",
+        phone: "0918765432",
+        note: "Hỗ trợ cung cấp thông tin chủ thể quyền",
+        brands: ["Tây Sơn Xanh", "Cà Phê Rang Mộc"]
+      }
+    ];
+
+    function normalizeVi(text = "") {
+      return String(text)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(text = "") {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Đăng nhập
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const loggedInUser = document.getElementById("loggedInUser");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function readSession() {
+      try {
+        return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function openApp(session) {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      loggedInUser.textContent = `${session.displayName} (${session.username})`;
+      renderSearch();
+      renderReps();
+    }
+
+    function closeApp() {
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      loginError.classList.add("hidden");
+      loginForm.reset();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const userVal = document.getElementById("loginUser").value.trim();
+      const passVal = document.getElementById("loginPass").value;
+
+      const match = ALLOWED_USERS.find(
+        (u) => u.username === userVal && u.password === passVal
+      );
+
+      if (!match) {
+        loginError.textContent = "Tên đăng nhập hoặc mật khẩu không đúng.";
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      const session = { username: match.username, displayName: match.displayName };
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+      openApp(session);
+    });
+
+    logoutBtn.addEventListener("click", closeApp);
+
+    // Dữ liệu
+    function loadReps() {
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(INITIAL_REPS));
+          return structuredClone(INITIAL_REPS);
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(INITIAL_REPS);
+      } catch {
+        return structuredClone(INITIAL_REPS);
+      }
+    }
+
+    function saveReps(list) {
+      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let repsData = loadReps();
+
+    // Tab chuyển đổi
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const panels = {
+      search: document.getElementById("panel-search"),
+      rep: document.getElementById("panel-rep"),
+      util: document.getElementById("panel-util")
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(panels).forEach(([k, el]) => {
+          el.classList.toggle("hidden", k !== target);
+        });
+        if (target === "search") renderSearch();
+        if (target === "rep") renderReps();
+      });
+    });
+
+    // Tra cứu nhãn hiệu
+    const brandSearchInput = document.getElementById("brandSearchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchOutput = document.getElementById("searchOutput");
+
+    function renderSearch() {
+      const raw = brandSearchInput.value;
+      const q = normalizeVi(raw);
+
+      if (!q) {
+        searchOutput.innerHTML = `<p class="helper-text">Nhập tên nhãn hiệu để tra cứu.</p>`;
+        return;
+      }
+
+      const items = [];
+      repsData.forEach((rep) => {
+        (rep.brands || []).forEach((brand) => {
+          if (normalizeVi(brand).includes(q)) {
+            items.push({
+              brand,
+              representative: rep.representative,
+              phone: rep.phone,
+              note: rep.note || ""
+            });
+          }
+        });
+      });
+
+      if (!items.length) {
+        searchOutput.innerHTML = `<div class="result-item">Không tìm thấy nhãn hiệu phù hợp với "<strong>${escapeHtml(raw)}</strong>".</div>`;
+        return;
+      }
+
+      searchOutput.innerHTML = items
+        .map(
+          (item) => `
+          <div class="result-item">
+            <div class="result-brand">${escapeHtml(item.brand)}</div>
+            <div class="result-line"><strong>Đơn vị đại diện:</strong> ${escapeHtml(item.representative)}</div>
+            <div class="result-line"><strong>Số điện thoại:</strong> <a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a></div>
+            ${item.note ? `<div class="result-line"><strong>Ghi chú:</strong> ${escapeHtml(item.note)}</div>` : ""}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    brandSearchInput.addEventListener("input", renderSearch);
+    clearBtn.addEventListener("click", () => {
+      brandSearchInput.value = "";
+      renderSearch();
+      brandSearchInput.focus();
+    });
+
+    // Đại diện: Thêm & Danh sách
+    const repForm = document.getElementById("repForm");
+    const repContainer = document.getElementById("repContainer");
+    const repTotal = document.getElementById("repTotal");
+
+    function renderReps() {
+      repTotal.textContent = repsData.length;
+      if (!repsData.length) {
+        repContainer.innerHTML = `<p class="helper-text">Chưa có đại diện nào trong danh sách.</p>`;
+        return;
+      }
+
+      repContainer.innerHTML = repsData
+        .map(
+          (rep, index) => `
+          <div class="rep-card">
+            <div>
+              <div><strong>${escapeHtml(rep.representative)}</strong> — SĐT: <strong>${escapeHtml(rep.phone)}</strong></div>
+              ${rep.note ? `<div class="helper-text" style="margin-top: 2px;">${escapeHtml(rep.note)}</div>` : ""}
+              <div class="brand-chips">
+                ${(rep.brands || []).map((b) => `<span class="chip">${escapeHtml(b)}</span>`).join("")}
+              </div>
+            </div>
+            <button type="button" class="btn-danger" onclick="deleteRepItem(${index})">Xóa</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.deleteRepItem = function (index) {
+      if (!confirm("Bạn có chắc muốn xóa đơn vị đại diện này?")) return;
+      repsData.splice(index, 1);
+      saveReps(repsData);
+      renderReps();
+      renderSearch();
+    };
+
+    repForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const representative = document.getElementById("repName").value.trim();
+      const phone = document.getElementById("repPhone").value.trim();
+      const brands = document
+        .getElementById("repBrands")
+        .value.split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const note = document.getElementById("repNote").value.trim();
+
+      if (!representative || !phone || !brands.length) return;
+
+      repsData.unshift({
+        id: "rep-" + Date.now(),
+        representative,
+        phone,
+        note,
+        brands
+      });
+
+      saveReps(repsData);
+      repForm.reset();
+      renderReps();
+      renderSearch();
+    });
+
+    // Tiện ích: Sao lưu / Khôi phục
+    const backupJsonBtn = document.getElementById("backupJsonBtn");
+    const restoreJsonBtn = document.getElementById("restoreJsonBtn");
+    const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+    const restoreFileInput = document.getElementById("restoreFileInput");
+    const utilStatus = document.getElementById("utilStatus");
+
+    function setUtilStatus(msg) {
+      utilStatus.textContent = msg;
+      utilStatus.classList.remove("hidden");
+    }
+
+    backupJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(repsData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sao-luu-dai-dien-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setUtilStatus("Đã xuất file sao lưu JSON thành công.");
+    });
+
+    restoreJsonBtn.addEventListener("click", () => restoreFileInput.click());
+
+    restoreFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const list = Array.isArray(parsed) ? parsed : parsed?.items;
+        if (!Array.isArray(list)) throw new Error("Cấu trúc file JSON không hợp lệ.");
+        repsData = list;
+        saveReps(repsData);
+        renderReps();
+        renderSearch();
+        setUtilStatus(`Đã khôi phục ${list.length} đơn vị đại diện từ file.`);
+      } catch (err) {
+        setUtilStatus("Lỗi khôi phục: " + (err.message || "File không hợp lệ."));
+      } finally {
+        restoreFileInput.value = "";
+      }
+    });
+
+    resetDefaultBtn.addEventListener("click", () => {
+      if (!confirm("Khôi phục lại dữ liệu mẫu mặc định?")) return;
+      repsData = structuredClone(INITIAL_REPS);
+      saveReps(repsData);
+      renderReps();
+      renderSearch();
+      setUtilStatus("Đã khôi phục dữ liệu mẫu mặc định.");
+    });
+
+    // Khởi tạo
+    const activeSession = readSession();
+    if (activeSession && activeSession.username) {
+      openApp(activeSession);
+    } else {
+      closeApp();
+    }
+  </script>
+</body>
+</html>
