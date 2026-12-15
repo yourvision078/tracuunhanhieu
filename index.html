@@ -10,6 +10,7 @@
       --primary-hover: #115e59;
       --primary-soft: #ccfbf1;
       --accent: #d97706;
+      --accent-hover: #b45309;
       --bg: #f4f7f6;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
@@ -49,7 +50,7 @@
 
     .login-box {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 5px solid var(--primary);
@@ -111,8 +112,14 @@
       transition: background-color 0.15s ease, transform 0.05s ease;
     }
 
-    button:active {
-      transform: translateY(1px);
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.84rem;
     }
 
     .btn-primary {
@@ -120,7 +127,7 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
@@ -129,8 +136,8 @@
       color: #ffffff;
     }
 
-    .btn-accent:hover {
-      background: #b45309;
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-hover);
     }
 
     .btn-secondary {
@@ -138,7 +145,7 @@
       color: var(--text);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #cde0dc;
     }
 
@@ -147,7 +154,7 @@
       color: var(--danger);
     }
 
-    .btn-danger:hover {
+    .btn-danger:hover:not(:disabled) {
       background: #fecdd3;
     }
 
@@ -194,7 +201,7 @@
 
     .header-wrap .meta {
       margin: 3px 0 0;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--primary-soft);
     }
 
@@ -203,6 +210,7 @@
       align-items: center;
       gap: 10px;
       font-size: 0.88rem;
+      flex-wrap: wrap;
     }
 
     .session-controls .btn-secondary {
@@ -309,6 +317,12 @@
       flex-wrap: wrap;
     }
 
+    .rep-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .brand-chips {
       display: flex;
       flex-wrap: wrap;
@@ -326,11 +340,17 @@
       font-weight: 600;
     }
 
-    .util-actions {
+    .util-actions, .form-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 14px;
+    }
+
+    .sync-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
     .util-status {
@@ -338,6 +358,10 @@
       font-size: 0.9rem;
       font-weight: 600;
       color: var(--success);
+    }
+
+    .util-status.error {
+      color: var(--danger);
     }
 
     footer {
@@ -356,7 +380,7 @@
   <section id="loginView" class="login-screen">
     <div class="login-box">
       <h1>TRA CỨU NHÃN HIỆU</h1>
-      <p class="sub">Đăng nhập tài khoản để sử dụng các chức năng</p>
+      <p class="sub">Đăng nhập tài khoản để sử dụng hệ thống</p>
 
       <form id="loginForm">
         <div class="field">
@@ -367,7 +391,7 @@
           <label for="loginPass">Mật khẩu</label>
           <input id="loginPass" type="password" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn-primary" style="width: 100%;">Đăng nhập</button>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary" style="width: 100%;">Đăng nhập</button>
         <div id="loginError" class="login-error hidden"></div>
       </form>
 
@@ -383,11 +407,12 @@
       <div class="header-wrap">
         <div>
           <h1>TRA CỨU NHÃN HIỆU</h1>
-          <p class="meta">ĐẠI DIỆN CHỦ THỂ QUYỀN</p>
+          <p class="meta" id="syncBadge">ĐẠI DIỆN CHỦ THỂ QUYỀN · Đang kiểm tra kết nối Google Sheets...</p>
         </div>
         <div class="session-controls">
+          <button type="button" id="manualSyncBtn" class="btn-secondary btn-sm">Làm mới dữ liệu</button>
           <span id="loggedInUser"></span>
-          <button type="button" id="logoutBtn" class="btn-secondary">Đăng xuất</button>
+          <button type="button" id="logoutBtn" class="btn-secondary btn-sm">Đăng xuất</button>
         </div>
       </div>
     </header>
@@ -415,11 +440,13 @@
         <div id="searchOutput" class="results-list"></div>
       </section>
 
-      <!-- TAB ĐẠI DIỆN -->
+      <!-- TAB ĐẠI DIỆN (THÊM MỚI / CHỈNH SỬA / XÓA) -->
       <section id="panel-rep" class="card-panel hidden">
-        <h2 style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">Thêm đại diện</h2>
+        <h2 id="repFormTitle" style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">Thêm đại diện</h2>
 
         <form id="repForm">
+          <input type="hidden" id="editingRepId" />
+
           <div class="field">
             <label for="repName">Đơn vị đại diện</label>
             <input id="repName" type="text" required placeholder="Nhập tên đơn vị đại diện..." />
@@ -436,7 +463,11 @@
             <label for="repNote">Ghi chú</label>
             <input id="repNote" type="text" placeholder="Ghi chú thêm (nếu có)..." />
           </div>
-          <button type="submit" class="btn-accent">Thêm đại diện</button>
+
+          <div class="form-actions">
+            <button type="submit" id="submitRepBtn" class="btn-accent">Thêm đại diện</button>
+            <button type="button" id="cancelEditBtn" class="btn-secondary hidden">Hủy chỉnh sửa</button>
+          </div>
         </form>
 
         <hr style="margin: 22px 0; border: none; border-top: 1px solid var(--border);" />
@@ -447,18 +478,37 @@
         <div id="repContainer"></div>
       </section>
 
-      <!-- TAB TIỆN ÍCH -->
+      <!-- TAB TIỆN ÍCH (SAO LƯU / KHÔI PHỤC / KẾT NỐI GOOGLE SHEETS) -->
       <section id="panel-util" class="card-panel hidden">
         <h2 style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">Sao lưu / Khôi phục</h2>
         <p class="helper-text">
-          Xuất dữ liệu ra file <code>.json</code> để sao lưu hoặc khôi phục dữ liệu từ file sao lưu đã có.
+          Xuất dữ liệu ra file <code>.json</code> để dự phòng hoặc khôi phục dữ liệu từ file <code>.json</code>.
         </p>
 
         <div class="util-actions">
           <button type="button" id="backupJsonBtn" class="btn-primary">Sao lưu dữ liệu (.json)</button>
           <button type="button" id="restoreJsonBtn" class="btn-secondary">Khôi phục dữ liệu (.json)</button>
-          <button type="button" id="resetDefaultBtn" class="btn-danger">Khôi phục mặc định</button>
           <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="sync-box">
+          <h2 style="margin-top: 0; font-size: 1.06rem; color: var(--primary);">
+            Kết nối Google Sheets (Google Apps Script URL)
+          </h2>
+          <p class="helper-text" style="margin-bottom: 12px;">
+            Dán đường dẫn Web App từ Google Apps Script (<code>https://script.google.com/macros/s/.../exec</code>) để lưu và đồng bộ trực tiếp với Google Sheets.
+          </p>
+
+          <form id="sheetsConfigForm">
+            <div class="field">
+              <label for="gasUrlInput">URL Web App Google Apps Script</label>
+              <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div class="util-actions" style="margin-top: 6px;">
+              <button type="submit" class="btn-primary">Lưu URL &amp; Đồng bộ Google Sheets</button>
+              <button type="button" id="pullSheetsBtn" class="btn-secondary">Tải lại từ Google Sheets</button>
+            </div>
+          </form>
         </div>
 
         <div id="utilStatus" class="util-status hidden"></div>
@@ -471,12 +521,17 @@
   </div>
 
   <script>
-    const ALLOWED_USERS = [
-      { username: "qltt", password: "qltt@123", displayName: "Tài khoản QLTT" }
+    // Dán URL Web App Apps Script của bạn vào đây để dùng mặc định trên mọi máy
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwDUQdjEzVUVSYoFcc5mCcNPyRXpksbBTc7yCN8yiIp6AW0By2oUuoaWOWcmVAJao0tjw/exec";
+
+    // Tài khoản dự phòng khi chưa gắn URL Apps Script
+    const FALLBACK_USERS = [
+      { username: "qltt", password: "qltt@123", displayName: "Tài khoản QLTT", role: "admin" }
     ];
 
-    const SESSION_STORAGE_KEY = "tracuunhanhieu_custom_auth_v1";
-    const DATA_STORAGE_KEY = "tracuunhanhieu_custom_data_v1";
+    const SESSION_KEY = "tracuunhanhieu_gs_session_v1";
+    const LOCAL_CACHE_KEY = "tracuunhanhieu_gs_cache_v1";
+    const GAS_URL_KEY = "tracuunhanhieu_gas_url_v1";
 
     const INITIAL_REPS = [
       {
@@ -514,68 +569,28 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Đăng nhập
-    const loginView = document.getElementById("loginView");
-    const appView = document.getElementById("appView");
-    const loginForm = document.getElementById("loginForm");
-    const loginError = document.getElementById("loginError");
-    const loggedInUser = document.getElementById("loggedInUser");
-    const logoutBtn = document.getElementById("logoutBtn");
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || "").trim();
+    }
 
-    function readSession() {
-      try {
-        return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
-      } catch {
-        return null;
+    function setGasUrl(url) {
+      localStorage.setItem(GAS_URL_KEY, url.trim());
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncBadge");
+      if (getGasUrl()) {
+        badge.textContent = "ĐẠI DIỆN CHỦ THỂ QUYỀN · Đã kết nối Google Sheets";
+      } else {
+        badge.textContent = "ĐẠI DIỆN CHỦ THỂ QUYỀN · Chưa gắn URL Google Sheets (đang lưu tạm)";
       }
     }
 
-    function openApp(session) {
-      loginView.classList.add("hidden");
-      appView.classList.remove("hidden");
-      loggedInUser.textContent = `${session.displayName} (${session.username})`;
-      renderSearch();
-      renderReps();
-    }
-
-    function closeApp() {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      appView.classList.add("hidden");
-      loginView.classList.remove("hidden");
-      loginError.classList.add("hidden");
-      loginForm.reset();
-    }
-
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const userVal = document.getElementById("loginUser").value.trim();
-      const passVal = document.getElementById("loginPass").value;
-
-      const match = ALLOWED_USERS.find(
-        (u) => u.username === userVal && u.password === passVal
-      );
-
-      if (!match) {
-        loginError.textContent = "Tên đăng nhập hoặc mật khẩu không đúng.";
-        loginError.classList.remove("hidden");
-        return;
-      }
-
-      const session = { username: match.username, displayName: match.displayName };
-      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-      openApp(session);
-    });
-
-    logoutBtn.addEventListener("click", closeApp);
-
-    // Dữ liệu
-    function loadReps() {
+    function loadLocalCache() {
       try {
-        const raw = localStorage.getItem(DATA_STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(INITIAL_REPS));
-          return structuredClone(INITIAL_REPS);
-        }
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (!raw) return structuredClone(INITIAL_REPS);
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : structuredClone(INITIAL_REPS);
       } catch {
@@ -583,11 +598,137 @@
       }
     }
 
-    function saveReps(list) {
-      localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(list));
+    function saveLocalCache(list) {
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(list));
     }
 
-    let repsData = loadReps();
+    let repsData = loadLocalCache();
+
+    async function callSheetsApi(payload) {
+      const url = getGasUrl();
+      if (!url) return { ok: false, noUrl: true, error: "Chưa cấu hình URL Google Apps Script." };
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        return data;
+      } catch (err) {
+        return { ok: false, error: err.message || "Không kết nối được Google Sheets." };
+      }
+    }
+
+    async function fetchFromSheets(notifyUser = false) {
+      const url = getGasUrl();
+      if (!url) {
+        if (notifyUser) setUtilStatus("Chưa nhập URL Google Apps Script ở tab Tiện ích.", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${url}?action=list&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.items)) {
+          repsData = data.items;
+          saveLocalCache(repsData);
+          renderReps();
+          renderSearch();
+          if (notifyUser) setUtilStatus(`Đã đồng bộ ${repsData.length} đơn vị đại diện từ Google Sheets.`);
+        } else if (notifyUser) {
+          setUtilStatus(data?.error || "Không đọc được dữ liệu từ Google Sheets.", true);
+        }
+      } catch (err) {
+        if (notifyUser) setUtilStatus("Lỗi tải từ Google Sheets: " + (err.message || ""), true);
+      }
+    }
+
+    // Đăng nhập
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const loginError = document.getElementById("loginError");
+    const loggedInUser = document.getElementById("loggedInUser");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const manualSyncBtn = document.getElementById("manualSyncBtn");
+
+    function readSession() {
+      try {
+        return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    async function openApp(session) {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      loggedInUser.textContent = `${session.displayName} (${session.username})`;
+      document.getElementById("gasUrlInput").value = getGasUrl();
+      updateSyncBadge();
+      renderSearch();
+      renderReps();
+      await fetchFromSheets(false);
+    }
+
+    function closeApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      loginError.classList.add("hidden");
+      loginForm.reset();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+
+      loginError.classList.add("hidden");
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.textContent = "Đang kiểm tra...";
+
+      try {
+        if (getGasUrl()) {
+          const authRes = await callSheetsApi({ action: "login", username, password });
+          if (!authRes.ok) {
+            loginError.textContent = authRes.error || "Tên đăng nhập hoặc mật khẩu không đúng.";
+            loginError.classList.remove("hidden");
+            return;
+          }
+          if (Array.isArray(authRes.items)) {
+            repsData = authRes.items;
+            saveLocalCache(repsData);
+          }
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(authRes.user));
+          await openApp(authRes.user);
+          return;
+        }
+
+        const localUser = FALLBACK_USERS.find(
+          (u) => u.username === username && u.password === password
+        );
+        if (!localUser) {
+          loginError.textContent = "Tên đăng nhập hoặc mật khẩu không đúng.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+        const session = {
+          username: localUser.username,
+          displayName: localUser.displayName,
+          role: localUser.role
+        };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        await openApp(session);
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Đăng nhập";
+      }
+    });
+
+    logoutBtn.addEventListener("click", closeApp);
+    manualSyncBtn.addEventListener("click", () => fetchFromSheets(true));
 
     // Tab chuyển đổi
     const tabButtons = document.querySelectorAll(".tab-btn");
@@ -623,11 +764,11 @@
         return;
       }
 
-      const items = [];
+      const matches = [];
       repsData.forEach((rep) => {
         (rep.brands || []).forEach((brand) => {
           if (normalizeVi(brand).includes(q)) {
-            items.push({
+            matches.push({
               brand,
               representative: rep.representative,
               phone: rep.phone,
@@ -637,12 +778,16 @@
         });
       });
 
-      if (!items.length) {
+      if (!matches.length) {
         searchOutput.innerHTML = `<div class="result-item">Không tìm thấy nhãn hiệu phù hợp với "<strong>${escapeHtml(raw)}</strong>".</div>`;
         return;
       }
 
-      searchOutput.innerHTML = items
+      searchOutput.innerHTML = itemsHtml(matches);
+    }
+
+    function itemsHtml(items) {
+      return items
         .map(
           (item) => `
           <div class="result-item">
@@ -663,10 +808,62 @@
       brandSearchInput.focus();
     });
 
-    // Đại diện: Thêm & Danh sách
+    // Đại diện: Thêm mới / Chỉnh sửa / Xóa
     const repForm = document.getElementById("repForm");
+    const repFormTitle = document.getElementById("repFormTitle");
+    const editingRepIdInput = document.getElementById("editingRepId");
+    const submitRepBtn = document.getElementById("submitRepBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
     const repContainer = document.getElementById("repContainer");
     const repTotal = document.getElementById("repTotal");
+
+    function exitEditMode() {
+      editingRepIdInput.value = "";
+      repForm.reset();
+      repFormTitle.textContent = "Thêm đại diện";
+      submitRepBtn.textContent = "Thêm đại diện";
+      cancelEditBtn.classList.add("hidden");
+    }
+
+    cancelEditBtn.addEventListener("click", exitEditMode);
+
+    window.editRepItem = function (id) {
+      const target = repsData.find((r) => r.id === id);
+      if (!target) return;
+      editingRepIdInput.value = target.id;
+      document.getElementById("repName").value = target.representative || "";
+      document.getElementById("repPhone").value = target.phone || "";
+      document.getElementById("repBrands").value = (target.brands || []).join(", ");
+      document.getElementById("repNote").value = target.note || "";
+
+      repFormTitle.textContent = "Chỉnh sửa đại diện";
+      submitRepBtn.textContent = "Lưu chỉnh sửa";
+      cancelEditBtn.classList.remove("hidden");
+      repForm.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.deleteRepItem = async function (id) {
+      if (!confirm("Bạn có chắc muốn xóa đơn vị đại diện này?")) return;
+      if (editingRepIdInput.value === id) exitEditMode();
+
+      if (getGasUrl()) {
+        const res = await callSheetsApi({ action: "delete", id });
+        if (res.ok && Array.isArray(res.items)) {
+          repsData = res.items;
+          saveLocalCache(repsData);
+          renderReps();
+          renderSearch();
+          return;
+        }
+        alert("Lỗi xóa trên Google Sheets: " + (res.error || ""));
+        return;
+      }
+
+      repsData = repsData.filter((r) => r.id !== id);
+      saveLocalCache(repsData);
+      renderReps();
+      renderSearch();
+    };
 
     function renderReps() {
       repTotal.textContent = repsData.length;
@@ -677,7 +874,7 @@
 
       repContainer.innerHTML = repsData
         .map(
-          (rep, index) => `
+          (rep) => `
           <div class="rep-card">
             <div>
               <div><strong>${escapeHtml(rep.representative)}</strong> — SĐT: <strong>${escapeHtml(rep.phone)}</strong></div>
@@ -686,22 +883,17 @@
                 ${(rep.brands || []).map((b) => `<span class="chip">${escapeHtml(b)}</span>`).join("")}
               </div>
             </div>
-            <button type="button" class="btn-danger" onclick="deleteRepItem(${index})">Xóa</button>
+            <div class="rep-actions">
+              <button type="button" class="btn-secondary btn-sm" onclick="editRepItem('${escapeHtml(rep.id)}')">Sửa</button>
+              <button type="button" class="btn-danger btn-sm" onclick="deleteRepItem('${escapeHtml(rep.id)}')">Xóa</button>
+            </div>
           </div>
         `
         )
         .join("");
     }
 
-    window.deleteRepItem = function (index) {
-      if (!confirm("Bạn có chắc muốn xóa đơn vị đại diện này?")) return;
-      repsData.splice(index, 1);
-      saveReps(repsData);
-      renderReps();
-      renderSearch();
-    };
-
-    repForm.addEventListener("submit", (e) => {
+    repForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const representative = document.getElementById("repName").value.trim();
       const phone = document.getElementById("repPhone").value.trim();
@@ -714,29 +906,62 @@
 
       if (!representative || !phone || !brands.length) return;
 
-      repsData.unshift({
-        id: "rep-" + Date.now(),
-        representative,
-        phone,
-        note,
-        brands
-      });
+      const editId = editingRepIdInput.value;
+      submitRepBtn.disabled = true;
 
-      saveReps(repsData);
-      repForm.reset();
-      renderReps();
-      renderSearch();
+      try {
+        if (getGasUrl()) {
+          const payload = editId
+            ? { action: "update", item: { id: editId, representative, phone, brands, note } }
+            : { action: "create", item: { id: "rep-" + Date.now(), representative, phone, brands, note } };
+
+          const res = await callSheetsApi(payload);
+          if (res.ok && Array.isArray(res.items)) {
+            repsData = res.items;
+            saveLocalCache(repsData);
+            exitEditMode();
+            renderReps();
+            renderSearch();
+          } else {
+            alert("Lỗi lưu lên Google Sheets: " + (res.error || ""));
+          }
+          return;
+        }
+
+        if (editId) {
+          repsData = repsData.map((r) =>
+            r.id === editId ? { ...r, representative, phone, brands, note } : r
+          );
+        } else {
+          repsData.unshift({
+            id: "rep-" + Date.now(),
+            representative,
+            phone,
+            brands,
+            note
+          });
+        }
+        saveLocalCache(repsData);
+        exitEditMode();
+        renderReps();
+        renderSearch();
+      } finally {
+        submitRepBtn.disabled = false;
+      }
     });
 
-    // Tiện ích: Sao lưu / Khôi phục
+    // Tiện ích: Sao lưu / Khôi phục & Cấu hình Google Sheets
     const backupJsonBtn = document.getElementById("backupJsonBtn");
     const restoreJsonBtn = document.getElementById("restoreJsonBtn");
-    const resetDefaultBtn = document.getElementById("resetDefaultBtn");
     const restoreFileInput = document.getElementById("restoreFileInput");
+    const sheetsConfigForm = document.getElementById("sheetsConfigForm");
+    const gasUrlInput = document.getElementById("gasUrlInput");
+    const pullSheetsBtn = document.getElementById("pullSheetsBtn");
     const utilStatus = document.getElementById("utilStatus");
 
-    function setUtilStatus(msg) {
+    function setUtilStatus(msg, isError = false) {
       utilStatus.textContent = msg;
+      utilStatus.classList.toggle("error", isError);
       utilStatus.classList.remove("hidden");
     }
 
@@ -760,26 +985,37 @@
         const parsed = JSON.parse(await file.text());
         const list = Array.isArray(parsed) ? parsed : parsed?.items;
         if (!Array.isArray(list)) throw new Error("Cấu trúc file JSON không hợp lệ.");
-        repsData = list;
-        saveReps(repsData);
+
+        if (getGasUrl()) {
+          const res = await callSheetsApi({ action: "replaceAll", items: list });
+          if (!res.ok) throw new Error(res.error || "Không đồng bộ được lên Google Sheets.");
+          repsData = res.items || list;
+        } else {
+          repsData = list;
+        }
+        saveLocalCache(repsData);
         renderReps();
         renderSearch();
-        setUtilStatus(`Đã khôi phục ${list.length} đơn vị đại diện từ file.`);
+        setUtilStatus(`Đã khôi phục ${repsData.length} đơn vị đại diện.`);
       } catch (err) {
-        setUtilStatus("Lỗi khôi phục: " + (err.message || "File không hợp lệ."));
+        setUtilStatus("Lỗi khôi phục: " + (err.message || "File không hợp lệ."), true);
       } finally {
         restoreFileInput.value = "";
       }
     });
 
-    resetDefaultBtn.addEventListener("click", () => {
-      if (!confirm("Khôi phục lại dữ liệu mẫu mặc định?")) return;
-      repsData = structuredClone(INITIAL_REPS);
-      saveReps(repsData);
-      renderReps();
-      renderSearch();
-      setUtilStatus("Đã khôi phục dữ liệu mẫu mặc định.");
+    sheetsConfigForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = gasUrlInput.value.trim();
+      setGasUrl(url);
+      if (!url) {
+        setUtilStatus("Đã xóa URL Google Sheets.");
+        return;
+      }
+      await fetchFromSheets(true);
     });
+
+    pullSheetsBtn.addEventListener("click", () => fetchFromSheets(true));
 
     // Khởi tạo
     const activeSession = readSession();
